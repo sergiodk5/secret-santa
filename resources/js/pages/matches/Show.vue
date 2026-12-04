@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, setLayoutProps, usePoll } from '@inertiajs/vue3';
+import { Head, usePoll } from '@inertiajs/vue3';
 import { ExternalLink, Gift } from '@lucide/vue';
 import { onMounted, ref, watch } from 'vue';
 import GroupController from '@/actions/App/Http/Controllers/GroupController';
@@ -9,6 +9,7 @@ import WinterScene from '@/components/festive/WinterScene.vue';
 import MessageThread from '@/components/MessageThread.vue';
 import { Button } from '@/components/ui/button';
 import { formatBudget } from '@/lib/format';
+import { useBreadcrumbs } from '@/composables/useBreadcrumbs';
 import { index } from '@/routes/groups';
 import type { ThreadMessage, WishlistItem } from '@/types';
 
@@ -26,13 +27,11 @@ const props = defineProps<{
     thread: ThreadMessage[];
 }>();
 
-setLayoutProps({
-    breadcrumbs: [
-        { title: 'My groups', href: index() },
-        { title: props.group.name, href: GroupController.show(props.group.id) },
-        { title: 'My match', href: MatchController.show(props.group.id) },
-    ],
-});
+useBreadcrumbs([
+    { title: 'My groups', href: index() },
+    { title: props.group.name, href: GroupController.show(props.group.id) },
+    { title: 'My match', href: MatchController.show(props.group.id) },
+]);
 
 usePoll(30_000, { only: ['thread'] });
 

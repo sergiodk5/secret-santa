@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form, Head, router, setLayoutProps, usePoll } from '@inertiajs/vue3';
+import { Form, Head, router, usePoll } from '@inertiajs/vue3';
 import {
     ArrowDown,
     ArrowUp,
@@ -28,6 +28,7 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import WishlistItemFields from '@/components/wishlists/WishlistItemFields.vue';
 import { formatBudget } from '@/lib/format';
+import { useBreadcrumbs } from '@/composables/useBreadcrumbs';
 import { index } from '@/routes/groups';
 import type { ThreadMessage, WishlistItem } from '@/types';
 
@@ -45,16 +46,14 @@ const props = defineProps<{
     santaThread: { assignment_id: number; messages: ThreadMessage[] } | null;
 }>();
 
-setLayoutProps({
-    breadcrumbs: [
-        { title: 'My groups', href: index() },
-        { title: props.group.name, href: GroupController.show(props.group.id) },
-        {
-            title: 'My wishlist',
-            href: WishlistController.show(props.group.id),
-        },
-    ],
-});
+useBreadcrumbs([
+    { title: 'My groups', href: index() },
+    { title: props.group.name, href: GroupController.show(props.group.id) },
+    {
+        title: 'My wishlist',
+        href: WishlistController.show(props.group.id),
+    },
+]);
 
 usePoll(
     30_000,

@@ -59,6 +59,7 @@ router.on('success', (event) => {
     const locale = event.detail.page.props.locale as string | undefined;
 
     if (locale && locale !== getActiveLanguage()) {
+        document.documentElement.lang = locale;
         void loadLanguageAsync(locale);
     }
 });

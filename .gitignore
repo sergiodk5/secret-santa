@@ -43,3 +43,9 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
+
+/test-results
+/playwright-report
+/blob-report
+/playwright/.cache
+/storage/framework/e2e-mails.jsonl

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, setLayoutProps } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { Check, ChevronRight, ScrollText, UserMinus } from '@lucide/vue';
 import { onMounted, ref } from 'vue';
 import GroupController from '@/actions/App/Http/Controllers/GroupController';
@@ -17,6 +17,7 @@ import InviteMembers from '@/components/groups/InviteMembers.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatBudget, formatGiftDate } from '@/lib/format';
+import { useBreadcrumbs } from '@/composables/useBreadcrumbs';
 import { index } from '@/routes/groups';
 import type {
     GroupExclusion,
@@ -47,15 +48,13 @@ const props = defineProps<{
     locales: string[];
 }>();
 
-setLayoutProps({
-    breadcrumbs: [
-        { title: 'My groups', href: index() },
-        {
-            title: props.group.name,
-            href: GroupController.show(props.group.id),
-        },
-    ],
-});
+useBreadcrumbs([
+    { title: 'My groups', href: index() },
+    {
+        title: props.group.name,
+        href: GroupController.show(props.group.id),
+    },
+]);
 const showSleigh = ref(false);
 
 onMounted(() => {

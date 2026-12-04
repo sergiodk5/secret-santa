@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Form, Link } from '@inertiajs/vue3';
 import { ArrowRight, Eye, Gift, RotateCcw, Shuffle } from '@lucide/vue';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import DrawController from '@/actions/App/Http/Controllers/DrawController';
 import MatchController from '@/actions/App/Http/Controllers/MatchController';
 import InputError from '@/components/InputError.vue';
@@ -26,6 +26,8 @@ const props = defineProps<{
     minimumPeople: number;
     can: { draw: boolean; reveal: boolean };
 }>();
+
+const redoOpen = ref(false);
 
 const notReady = computed(() =>
     props.members.filter((member) => !member.wishlist_ready),
@@ -186,7 +188,7 @@ const hasEnoughPeople = computed(
                     </DialogContent>
                 </Dialog>
 
-                <Dialog v-if="can.draw">
+                <Dialog v-if="can.draw" v-model:open="redoOpen">
                     <DialogTrigger as-child>
                         <Button variant="ghost">
                             <RotateCcw />
@@ -196,6 +198,7 @@ const hasEnoughPeople = computed(
                     <DialogContent>
                         <Form
                             v-bind="DrawController.store.form(group.id)"
+                            @success="redoOpen = false"
                             class="space-y-6"
                             v-slot="{ errors, processing }"
                         >

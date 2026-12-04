@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form } from '@inertiajs/vue3';
+import { ref } from 'vue';
 import { LogOut, Pencil, Trash2 } from '@lucide/vue';
 import GroupController from '@/actions/App/Http/Controllers/GroupController';
 import GroupMemberController from '@/actions/App/Http/Controllers/GroupMemberController';
@@ -18,6 +19,8 @@ import {
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
 import type { GroupSummary } from '@/types';
+
+const editOpen = ref(false);
 
 defineProps<{
     group: GroupSummary;
@@ -46,7 +49,7 @@ defineProps<{
             </Button>
         </ConfirmAction>
 
-        <Dialog v-if="can.update">
+        <Dialog v-if="can.update" v-model:open="editOpen">
             <DialogTrigger as-child>
                 <Button variant="secondary">
                     <Pencil />
@@ -56,6 +59,7 @@ defineProps<{
             <DialogContent>
                 <Form
                     v-bind="GroupController.update.form(group.id)"
+                    @success="editOpen = false"
                     class="space-y-6"
                     v-slot="{ errors, processing }"
                 >
