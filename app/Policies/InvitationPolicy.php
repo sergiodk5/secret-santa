@@ -7,9 +7,8 @@ use App\Models\User;
 
 class InvitationPolicy
 {
-    public function respond(User $user, Invitation $invitation, bool $openedInvitationLink = false): bool
+    public function respond(User $user, Invitation $invitation): bool
     {
-        return $invitation->isUsable()
-            && ($openedInvitationLink || $invitation->isFor($user));
+        return $invitation->isUsable() && $invitation->isFor($user);
     }
 }

@@ -6,7 +6,7 @@ import InvitationController from '@/actions/App/Http/Controllers/InvitationContr
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { formatGiftDate } from '@/lib/format';
-import { home, login, register } from '@/routes';
+import { home, login, logout, register } from '@/routes';
 
 type InvitationState =
     | 'invalid'
@@ -14,7 +14,8 @@ type InvitationState =
     | 'expired'
     | 'accepted'
     | 'closed'
-    | 'member';
+    | 'member'
+    | 'wrong_account';
 
 const props = defineProps<{
     state: InvitationState;
@@ -123,6 +124,32 @@ const isLoggedIn = computed(() => page.props.auth.user !== null);
                     </Button>
                 </Form>
             </div>
+
+            <template v-else-if="state === 'wrong_account'">
+                <p>
+                    {{
+                        $t(
+                            "This invitation was sent to :email, but you're logged in as :current.",
+                            {
+                                email: invitation!.email,
+                                current: page.props.auth.user.email,
+                            },
+                        )
+                    }}
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    {{
+                        $t(
+                            'Log out, then open the invitation link again to sign up or log in with that address.',
+                        )
+                    }}
+                </p>
+                <Button as-child variant="secondary">
+                    <Link :href="logout()" as="button">{{
+                        $t('Log out')
+                    }}</Link>
+                </Button>
+            </template>
 
             <template v-else-if="state === 'member'">
                 <p>{{ $t("You're already in this group.") }}</p>

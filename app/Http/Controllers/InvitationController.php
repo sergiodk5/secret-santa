@@ -39,6 +39,7 @@ class InvitationController extends Controller
                 $invitation->isAccepted() => 'accepted',
                 $invitation->isExpired() => 'expired',
                 ! $group->isOpen() => 'closed',
+                $user !== null && ! $invitation->isFor($user) => 'wrong_account',
                 default => 'pending',
             },
             'invitation' => [
@@ -55,7 +56,7 @@ class InvitationController extends Controller
 
     public function accept(Request $request, Invitation $invitation, AcceptInvitation $acceptInvitation): RedirectResponse
     {
-        Gate::authorize('respond', [$invitation, $this->openedLink($request, $invitation)]);
+        Gate::authorize('respond', $invitation);
 
         $acceptInvitation->handle($invitation, $request->user());
         $request->session()->forget(self::SESSION_KEY);
@@ -67,7 +68,7 @@ class InvitationController extends Controller
 
     public function decline(Request $request, Invitation $invitation): RedirectResponse
     {
-        Gate::authorize('respond', [$invitation, $this->openedLink($request, $invitation)]);
+        Gate::authorize('respond', $invitation);
 
         $invitation->delete();
         $request->session()->forget(self::SESSION_KEY);
@@ -75,10 +76,5 @@ class InvitationController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Invitation declined.')]);
 
         return to_route('groups.index');
-    }
-
-    private function openedLink(Request $request, Invitation $invitation): bool
-    {
-        return $request->session()->get(self::SESSION_KEY) === $invitation->id;
     }
 }

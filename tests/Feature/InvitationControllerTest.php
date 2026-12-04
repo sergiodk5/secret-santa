@@ -91,9 +91,9 @@ describe('signing up from an invitation', function () {
 });
 
 describe('accept', function () {
-    test('opening the link lets a logged in user join', function () {
-        [$invitation, $token] = invitationWithToken(['email' => 'other-address@example.com']);
-        $user = User::factory()->create();
+    test('the invited person joins through the link', function () {
+        [$invitation, $token] = invitationWithToken(['email' => 'maria@example.com']);
+        $user = User::factory()->create(['email' => 'maria@example.com']);
         $this->actingAs($user)->get(route('invitations.show', $token));
 
         $response = $this->actingAs($user)->post(route('invitations.accept', $invitation));
@@ -112,9 +112,11 @@ describe('accept', function () {
         expect($invitation->group->hasMember($user))->toBeTrue();
     });
 
-    test('someone else cannot use an invitation they never opened', function () {
-        [$invitation] = invitationWithToken(['email' => 'maria@example.com']);
-        $stranger = User::factory()->create();
+    test('another account cannot join even with the link', function () {
+        [$invitation, $token] = invitationWithToken(['email' => 'maria@example.com']);
+        $stranger = User::factory()->create(['email' => 'partner@example.com']);
+        $this->actingAs($stranger)->get(route('invitations.show', $token))
+            ->assertInertia(fn (Assert $page) => $page->where('state', 'wrong_account'));
 
         $response = $this->actingAs($stranger)->post(route('invitations.accept', $invitation));
 
