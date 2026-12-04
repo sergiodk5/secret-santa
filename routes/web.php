@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AppearanceController;
 use App\Http\Controllers\DrawController;
 use App\Http\Controllers\ExclusionController;
 use App\Http\Controllers\GroupController;
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\Route;
 Route::inertia('/', 'Welcome')->name('home');
 
 Route::put('locale', LocaleController::class)->name('locale.update');
+Route::put('appearance', AppearanceController::class)->name('appearance.update');
 
 Route::get('invitations/{token}', [InvitationController::class, 'show'])
     ->middleware('throttle:30,1')

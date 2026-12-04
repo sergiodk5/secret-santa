@@ -97,9 +97,11 @@ function domainOf(url: string): string {
 <template>
     <Head :title="$t('My wishlist')" />
 
-    <div class="mx-auto flex w-full max-w-3xl flex-col gap-8 p-4 md:p-8">
+    <div
+        class="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-10 md:px-6"
+    >
         <header class="space-y-1">
-            <h1 class="text-2xl font-semibold tracking-tight">
+            <h1 class="text-4xl font-bold md:text-5xl">
                 {{ $t('My wishlist') }}
             </h1>
             <p class="text-sm text-muted-foreground">
@@ -134,8 +136,12 @@ function domainOf(url: string): string {
         <section
             v-else
             aria-labelledby="ready-title"
-            class="flex flex-wrap items-center justify-between gap-4 rounded-xl border p-4"
-            :class="ready ? 'border-green-600/50' : ''"
+            class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 bg-card p-5 transition-shadow duration-500"
+            :class="
+                ready
+                    ? 'border-gold shadow-[0_0_24px_color-mix(in_srgb,var(--gold)_35%,transparent)]'
+                    : ''
+            "
         >
             <div>
                 <h2 id="ready-title" class="font-semibold">
@@ -156,7 +162,7 @@ function domainOf(url: string): string {
                 :aria-checked="ready"
                 aria-labelledby="ready-title"
                 class="relative h-8 w-14 shrink-0 rounded-full transition-colors"
-                :class="ready ? 'bg-green-700' : 'bg-muted-foreground/30'"
+                :class="ready ? 'bg-pine' : 'bg-muted-foreground/30'"
                 @click="toggleReady"
             >
                 <span
@@ -166,26 +172,69 @@ function domainOf(url: string): string {
             </button>
         </section>
 
-        <section aria-labelledby="items-title" class="space-y-3">
+        <section
+            aria-labelledby="items-title"
+            class="relative -rotate-[0.4deg] rounded-t-md rounded-b-3xl lined-paper py-10 pr-6 pl-20 shadow-xl shadow-black/10 md:pr-9 md:pl-24"
+        >
+            <span
+                class="absolute inset-y-0 left-14 w-0.5 bg-[var(--margin-line)] md:left-[4.25rem]"
+                aria-hidden="true"
+            />
+            <svg
+                class="absolute -top-7 right-5 rotate-[8deg]"
+                width="84"
+                height="84"
+                viewBox="0 0 84 84"
+                aria-hidden="true"
+            >
+                <rect
+                    x="6"
+                    y="6"
+                    width="72"
+                    height="72"
+                    rx="4"
+                    style="fill: var(--primary)"
+                />
+                <rect
+                    x="10"
+                    y="10"
+                    width="64"
+                    height="64"
+                    rx="2"
+                    fill="none"
+                    stroke="#fff"
+                    stroke-width="1.5"
+                    stroke-dasharray="3 3"
+                />
+                <path
+                    d="M42 22l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"
+                    fill="#ffe3a3"
+                />
+            </svg>
+            <p class="mb-4 font-display text-2xl leading-10 italic">
+                {{ $t('Dear Santa, this year I would love…') }}
+            </p>
             <h2 id="items-title" class="sr-only">{{ $t('Wishes') }}</h2>
             <p
                 v-if="items.length === 0"
-                class="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground"
+                class="leading-10 text-muted-foreground italic"
             >
                 {{ $t('Your list is empty. Add your first wish below.') }}
             </p>
-            <ol v-else class="grid gap-3">
+            <ol v-else class="grid">
                 <li
                     v-for="(item, position) in items"
                     :key="item.id"
-                    class="flex items-start gap-3 rounded-xl border p-4"
+                    class="flex min-h-20 items-start gap-3 pb-3"
                 >
                     <span
-                        class="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground"
+                        class="w-6 shrink-0 font-display text-xl leading-10 font-bold text-brand-text"
                         >{{ position + 1 }}</span
                     >
-                    <div class="min-w-0 flex-1 space-y-1">
-                        <p class="font-semibold wrap-break-word">
+                    <div class="min-w-0 flex-1">
+                        <p
+                            class="font-display text-xl leading-10 font-semibold wrap-break-word"
+                        >
                             {{ item.title }}
                         </p>
                         <p
@@ -318,7 +367,7 @@ function domainOf(url: string): string {
         <section
             v-if="canEdit && items.length < maxItems"
             aria-labelledby="add-title"
-            class="rounded-xl border border-dashed p-5"
+            class="rounded-2xl border border-dashed bg-card p-5"
         >
             <h2 id="add-title" class="mb-4 font-semibold">
                 {{ $t('Add a wish') }}

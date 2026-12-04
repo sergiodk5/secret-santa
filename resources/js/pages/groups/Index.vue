@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { Form, Head, Link } from '@inertiajs/vue3';
+import { Form, Head } from '@inertiajs/vue3';
 import { Mail, Plus } from '@lucide/vue';
 import GroupController from '@/actions/App/Http/Controllers/GroupController';
 import InvitationController from '@/actions/App/Http/Controllers/InvitationController';
 import GroupFormFields from '@/components/groups/GroupFormFields.vue';
 import GroupStatusBadge from '@/components/groups/GroupStatusBadge.vue';
-import Heading from '@/components/Heading.vue';
+import WinterScene from '@/components/festive/WinterScene.vue';
+import GiftTag from '@/components/groups/GiftTag.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -40,18 +41,38 @@ defineProps<{
 <template>
     <Head :title="$t('My groups')" />
 
-    <div class="mx-auto flex w-full max-w-5xl flex-col gap-10 p-4 md:p-8">
-        <div class="flex flex-wrap items-end justify-between gap-4">
-            <Heading
-                :title="$t('My groups')"
-                :description="
-                    $t('Groups you organize and groups you were invited to.')
-                "
-            />
+    <WinterScene
+        height="15rem"
+        :village="false"
+        :foreground="false"
+        compact
+        :snow="20"
+    >
+        <div
+            class="mx-auto flex h-full w-full max-w-6xl flex-wrap items-end justify-between gap-4 px-4 pb-14 md:px-6"
+        >
+            <div>
+                <p
+                    class="mb-1 text-sm font-semibold tracking-[0.15em] text-gold-text uppercase"
+                >
+                    {{
+                        $t(
+                            'Groups you organize and groups you were invited to.',
+                        )
+                    }}
+                </p>
+                <h1 class="text-4xl font-bold md:text-5xl">
+                    {{ $t('My groups') }}
+                </h1>
+            </div>
 
             <Dialog>
                 <DialogTrigger as-child>
-                    <Button data-test="new-group-button">
+                    <Button
+                        size="lg"
+                        class="rounded-full shadow-lg shadow-primary/25"
+                        data-test="new-group-button"
+                    >
                         <Plus />
                         {{ $t('New group') }}
                     </Button>
@@ -94,7 +115,11 @@ defineProps<{
                 </DialogContent>
             </Dialog>
         </div>
+    </WinterScene>
 
+    <div
+        class="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-10 md:px-6"
+    >
         <section
             v-if="invitations.length > 0"
             :aria-label="$t('Invitations')"
@@ -104,7 +129,7 @@ defineProps<{
                 v-for="invitation in invitations"
                 :key="invitation.id"
                 role="status"
-                class="flex flex-wrap items-center gap-4 rounded-xl border-2 border-dashed p-4"
+                class="flex flex-wrap items-center gap-4 rounded-2xl border-2 border-dashed border-gold bg-card p-5"
             >
                 <Mail class="size-6 shrink-0 text-primary" />
                 <div class="min-w-56 flex-1">
@@ -169,7 +194,7 @@ defineProps<{
         </section>
 
         <section aria-labelledby="owned-title" class="space-y-4">
-            <h2 id="owned-title" class="text-lg font-semibold">
+            <h2 id="owned-title" class="text-2xl font-bold">
                 {{ $t('Groups I organize') }}
             </h2>
             <p
@@ -178,14 +203,11 @@ defineProps<{
             >
                 {{ $t("You haven't created a group yet.") }}
             </p>
-            <ul v-else class="grid gap-4 md:grid-cols-2">
+            <ul v-else class="grid gap-x-8 gap-y-6 lg:grid-cols-2">
                 <li v-for="group in ownedGroups" :key="group.id">
-                    <Link
-                        :href="GroupController.show(group.id)"
-                        class="block rounded-xl border p-5 transition-colors hover:bg-accent"
-                    >
+                    <GiftTag :href="GroupController.show(group.id)">
                         <div class="flex items-start justify-between gap-3">
-                            <span class="text-lg font-semibold">{{
+                            <span class="font-display text-2xl font-bold">{{
                                 group.name
                             }}</span>
                             <GroupStatusBadge :status="group.status" />
@@ -206,21 +228,34 @@ defineProps<{
                                 }}
                             </template>
                         </p>
-                        <p class="mt-3 text-sm">
-                            {{
-                                $t(':ready of :total wishlists ready', {
-                                    ready: String(group.ready_count),
-                                    total: String(group.members_count),
-                                })
-                            }}
-                        </p>
-                    </Link>
+                        <div class="mt-4 space-y-1.5">
+                            <p class="text-sm text-muted-foreground">
+                                {{
+                                    $t(':ready of :total wishlists ready', {
+                                        ready: String(group.ready_count),
+                                        total: String(group.members_count),
+                                    })
+                                }}
+                            </p>
+                            <div
+                                class="h-2 overflow-hidden rounded-full bg-muted"
+                                aria-hidden="true"
+                            >
+                                <div
+                                    class="h-full rounded-full bg-pine transition-[width]"
+                                    :style="{
+                                        width: `${Math.round((group.ready_count / Math.max(group.members_count, 1)) * 100)}%`,
+                                    }"
+                                />
+                            </div>
+                        </div>
+                    </GiftTag>
                 </li>
             </ul>
         </section>
 
         <section aria-labelledby="joined-title" class="space-y-4">
-            <h2 id="joined-title" class="text-lg font-semibold">
+            <h2 id="joined-title" class="text-2xl font-bold">
                 {{ $t("Groups I'm in") }}
             </h2>
             <p
@@ -229,14 +264,11 @@ defineProps<{
             >
                 {{ $t('When someone invites you, their group shows up here.') }}
             </p>
-            <ul v-else class="grid gap-4 md:grid-cols-2">
+            <ul v-else class="grid gap-x-8 gap-y-6 lg:grid-cols-2">
                 <li v-for="group in joinedGroups" :key="group.id">
-                    <Link
-                        :href="GroupController.show(group.id)"
-                        class="block rounded-xl border p-5 transition-colors hover:bg-accent"
-                    >
+                    <GiftTag :href="GroupController.show(group.id)">
                         <div class="flex items-start justify-between gap-3">
-                            <span class="text-lg font-semibold">{{
+                            <span class="font-display text-2xl font-bold">{{
                                 group.name
                             }}</span>
                             <GroupStatusBadge :status="group.status" />
@@ -255,7 +287,7 @@ defineProps<{
                                 )
                             }}
                         </p>
-                    </Link>
+                    </GiftTag>
                 </li>
             </ul>
         </section>

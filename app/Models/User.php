@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property string $email
  * @property string|null $locale
+ * @property string|null $appearance
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string|null $two_factor_secret

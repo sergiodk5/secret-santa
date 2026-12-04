@@ -1,5 +1,7 @@
+import { router } from '@inertiajs/vue3';
 import type { ComputedRef, Ref } from 'vue';
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
+import { update } from '@/routes/appearance';
 import type { Appearance, ResolvedAppearance } from '@/types';
 
 export type { Appearance, ResolvedAppearance };
@@ -10,110 +12,112 @@ export type UseAppearanceReturn = {
     updateAppearance: (value: Appearance) => void;
 };
 
-export function updateTheme(value: Appearance): void {
-    if (typeof window === 'undefined') {
-        return;
-    }
+export const NIGHT_STARTS_AT = 17;
+export const DAY_STARTS_AT = 7;
 
-    if (value === 'system') {
-        const mediaQueryList = window.matchMedia(
-            '(prefers-color-scheme: dark)',
-        );
-        const systemTheme = mediaQueryList.matches ? 'dark' : 'light';
+const appearance = ref<Appearance>('auto');
+const isNightNow = ref(false);
+let switchTimer: ReturnType<typeof setTimeout> | undefined;
 
-        document.documentElement.classList.toggle(
-            'dark',
-            systemTheme === 'dark',
-        );
-    } else {
-        document.documentElement.classList.toggle('dark', value === 'dark');
-    }
+export function isNight(date: Date = new Date()): boolean {
+    const hour = date.getHours();
+
+    return hour >= NIGHT_STARTS_AT || hour < DAY_STARTS_AT;
 }
 
-const setCookie = (name: string, value: string, days = 365) => {
-    if (typeof document === 'undefined') {
+export function millisecondsUntilNextSwitch(date: Date = new Date()): number {
+    const next = new Date(date);
+    const nextHour = isNight(date) ? DAY_STARTS_AT : NIGHT_STARTS_AT;
+
+    next.setHours(nextHour, 0, 0, 0);
+
+    if (next <= date) {
+        next.setDate(next.getDate() + 1);
+    }
+
+    return next.getTime() - date.getTime();
+}
+
+function resolve(value: Appearance): ResolvedAppearance {
+    if (value === 'auto') {
+        return isNightNow.value ? 'dark' : 'light';
+    }
+
+    return value;
+}
+
+function applyTheme(animate: boolean): void {
+    const root = document.documentElement;
+    const shouldBeDark = resolve(appearance.value) === 'dark';
+
+    if (root.classList.contains('dark') === shouldBeDark) {
         return;
     }
 
-    const maxAge = days * 24 * 60 * 60;
+    const reducedMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+    ).matches;
 
-    document.cookie = `${name}=${value};path=/;max-age=${maxAge};SameSite=Lax`;
-};
-
-const mediaQuery = () => {
-    if (typeof window === 'undefined') {
-        return null;
+    if (animate && !reducedMotion) {
+        root.classList.add('theme-transition');
+        setTimeout(() => root.classList.remove('theme-transition'), 1800);
     }
 
-    return window.matchMedia('(prefers-color-scheme: dark)');
-};
+    root.classList.toggle('dark', shouldBeDark);
+}
 
-const getStoredAppearance = () => {
-    if (typeof window === 'undefined') {
-        return null;
+function scheduleAutoSwitch(): void {
+    clearTimeout(switchTimer);
+    isNightNow.value = isNight();
+
+    if (appearance.value !== 'auto') {
+        return;
     }
 
-    return localStorage.getItem('appearance') as Appearance | null;
-};
+    switchTimer = setTimeout(() => {
+        isNightNow.value = isNight();
+        applyTheme(true);
+        scheduleAutoSwitch();
+    }, millisecondsUntilNextSwitch() + 1000);
+}
 
-const prefersDark = (): boolean => {
-    if (typeof window === 'undefined') {
-        return false;
-    }
-
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-};
-
-const handleSystemThemeChange = () => {
-    const currentAppearance = getStoredAppearance();
-
-    updateTheme(currentAppearance || 'system');
-};
+function normalize(value: string | undefined): Appearance {
+    return value === 'light' || value === 'dark' ? value : 'auto';
+}
 
 export function initializeTheme(): void {
     if (typeof window === 'undefined') {
         return;
     }
 
-    // Initialize theme from saved preference or default to system...
-    const savedAppearance = getStoredAppearance();
-    updateTheme(savedAppearance || 'system');
+    appearance.value = normalize(document.documentElement.dataset.appearance);
+    scheduleAutoSwitch();
+    applyTheme(false);
 
-    // Set up system theme change listener...
-    mediaQuery()?.addEventListener('change', handleSystemThemeChange);
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+            scheduleAutoSwitch();
+            applyTheme(true);
+        }
+    });
 }
 
-const appearance = ref<Appearance>('system');
-
 export function useAppearance(): UseAppearanceReturn {
-    onMounted(() => {
-        const savedAppearance = localStorage.getItem(
-            'appearance',
-        ) as Appearance | null;
+    const resolvedAppearance = computed<ResolvedAppearance>(() =>
+        resolve(appearance.value),
+    );
 
-        if (savedAppearance) {
-            appearance.value = savedAppearance;
-        }
-    });
-
-    const resolvedAppearance = computed<ResolvedAppearance>(() => {
-        if (appearance.value === 'system') {
-            return prefersDark() ? 'dark' : 'light';
-        }
-
-        return appearance.value;
-    });
-
-    function updateAppearance(value: Appearance) {
+    function updateAppearance(value: Appearance): void {
         appearance.value = value;
+        document.documentElement.dataset.appearance = value;
+        scheduleAutoSwitch();
+        applyTheme(true);
 
-        // Store in localStorage for client-side persistence...
-        localStorage.setItem('appearance', value);
-
-        // Store in cookie for SSR...
-        setCookie('appearance', value);
-
-        updateTheme(value);
+        router.put(
+            update(),
+            { appearance: value },
+            { preserveScroll: true, preserveState: true },
+        );
     }
 
     return {

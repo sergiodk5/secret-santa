@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { Head, setLayoutProps, usePoll } from '@inertiajs/vue3';
 import { ExternalLink, Gift } from '@lucide/vue';
-import { ref } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 import GroupController from '@/actions/App/Http/Controllers/GroupController';
 import MatchController from '@/actions/App/Http/Controllers/MatchController';
+import GiftBox from '@/components/festive/GiftBox.vue';
+import WinterScene from '@/components/festive/WinterScene.vue';
 import MessageThread from '@/components/MessageThread.vue';
 import { Button } from '@/components/ui/button';
 import { formatBudget } from '@/lib/format';
@@ -34,7 +36,18 @@ setLayoutProps({
 
 usePoll(30_000, { only: ['thread'] });
 
+const seenKey = `match-unwrapped-${props.assignmentId}`;
 const unwrapped = ref(false);
+
+onMounted(() => {
+    unwrapped.value = sessionStorage.getItem(seenKey) === '1';
+});
+
+watch(unwrapped, (value) => {
+    if (value) {
+        sessionStorage.setItem(seenKey, '1');
+    }
+});
 
 function domainOf(url: string): string {
     try {
@@ -48,37 +61,68 @@ function domainOf(url: string): string {
 <template>
     <Head :title="$t('My match')" />
 
-    <div class="mx-auto flex w-full max-w-3xl flex-col gap-8 p-4 md:p-8">
-        <section
-            aria-labelledby="match-title"
-            class="space-y-4 rounded-xl border p-8 text-center"
+    <div
+        class="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 pb-12 md:px-6"
+    >
+        <WinterScene
+            height="auto"
+            :village="false"
+            :snow="30"
+            class="-mx-4 rounded-b-3xl md:-mx-6"
         >
-            <template v-if="!unwrapped">
-                <h1 id="match-title" class="text-2xl font-semibold">
-                    {{ $t('Your match is waiting') }}
-                </h1>
-                <p class="text-muted-foreground">
-                    {{ $t('Only you will see who it is.') }}
-                </p>
-                <Button size="lg" @click="unwrapped = true">
-                    <Gift />
-                    {{ $t('Unwrap your match') }}
-                </Button>
-            </template>
-            <template v-else>
-                <p
-                    class="text-sm font-semibold tracking-widest text-muted-foreground uppercase"
+            <section
+                aria-labelledby="match-title"
+                class="px-4 pt-10 pb-36 text-center"
+            >
+                <template v-if="!unwrapped">
+                    <h1 id="match-title" class="text-4xl font-bold">
+                        {{ $t('Your match is waiting') }}
+                    </h1>
+                    <p class="mt-2 mb-4 text-lg text-muted-foreground">
+                        {{ $t('Only you will see who it is.') }}
+                    </p>
+                    <GiftBox @opened="unwrapped = true" />
+                    <p class="font-semibold text-brand-text">
+                        {{ $t('Tap the gift to unwrap it') }}
+                    </p>
+                </template>
+                <div
+                    v-else
+                    class="mx-auto mt-6 max-w-sm animate-rise-in rounded-3xl border-2 border-gold bg-card px-6 py-7 shadow-2xl shadow-black/20"
                 >
-                    {{ $t('You are Secret Santa for') }}
-                </p>
-                <h1 id="match-title" class="text-4xl font-bold">
-                    {{ receiverName }}
-                </h1>
-                <p class="text-sm text-muted-foreground">
-                    {{ $t('Shh… only you can see this.') }}
-                </p>
-            </template>
-        </section>
+                    <p
+                        class="text-sm font-semibold tracking-[0.15em] text-gold-text uppercase"
+                    >
+                        {{ $t('You are Secret Santa for') }}
+                    </p>
+                    <h1 id="match-title" class="mt-2 text-5xl font-bold">
+                        {{ receiverName }}
+                    </h1>
+                    <svg
+                        class="mx-auto mt-1 block"
+                        width="200"
+                        height="22"
+                        viewBox="0 0 200 22"
+                        aria-hidden="true"
+                    >
+                        <path
+                            d="M4 14 C40 2 70 22 100 12 C130 2 160 20 196 8"
+                            style="
+                                fill: none;
+                                stroke: var(--gold);
+                                stroke-width: 3;
+                                stroke-linecap: round;
+                                stroke-dasharray: 400;
+                                animation: draw-line 1.2s 0.9s ease-out both;
+                            "
+                        />
+                    </svg>
+                    <p class="mt-2 text-sm text-muted-foreground">
+                        {{ $t('Shh… only you can see this.') }}
+                    </p>
+                </div>
+            </section>
+        </WinterScene>
 
         <template v-if="unwrapped">
             <section aria-labelledby="wishes-title" class="space-y-3">

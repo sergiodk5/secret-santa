@@ -1,20 +1,16 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}"  @class(['dark' => ($appearance ?? 'system') == 'dark'])>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-appearance="{{ $appearance ?? 'auto' }}" @class(['dark' => ($appearance ?? 'auto') === 'dark'])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        {{-- Inline script to detect system dark mode preference and apply it immediately --}}
+        {{-- Applies the night theme before the first paint when appearance is "auto" and it is dark outside (17:00–07:00) --}}
         <script>
             (function() {
-                const appearance = '{{ $appearance ?? "system" }}';
+                const hour = new Date().getHours();
 
-                if (appearance === 'system') {
-                    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-                    if (prefersDark) {
-                        document.documentElement.classList.add('dark');
-                    }
+                if (document.documentElement.dataset.appearance === 'auto' && (hour >= 17 || hour < 7)) {
+                    document.documentElement.classList.add('dark');
                 }
             })();
         </script>
@@ -22,11 +18,11 @@
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style>
             html {
-                background-color: oklch(1 0 0);
+                background-color: #fbf6ec;
             }
 
             html.dark {
-                background-color: oklch(0.145 0 0);
+                background-color: #0b1430;
             }
         </style>
 

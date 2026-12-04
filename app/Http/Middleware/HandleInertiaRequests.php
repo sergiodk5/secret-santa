@@ -40,6 +40,7 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'locale' => app()->getLocale(),
             'locales' => config('app.supported_locales'),
+            'appearance' => HandleAppearance::resolve($request),
             'auth' => [
                 'user' => $request->user(),
             ],

@@ -1,4 +1,4 @@
-export type Appearance = 'light' | 'dark' | 'system';
+export type Appearance = 'auto' | 'light' | 'dark';
 export type ResolvedAppearance = 'light' | 'dark';
 
 export type AppVariant = 'header' | 'sidebar';

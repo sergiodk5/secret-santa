@@ -12,8 +12,16 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.ts'],
             refresh: true,
             fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
+                bunny('Commissioner', {
+                    weights: [400, 500, 600, 700],
+                    subsets: ['latin', 'greek'],
+                    fallbacks: ['system-ui', 'sans-serif'],
+                }),
+                bunny('Literata', {
+                    weights: [400, 600, 700],
+                    styles: ['normal', 'italic'],
+                    subsets: ['latin', 'greek'],
+                    fallbacks: ['Georgia', 'serif'],
                 }),
             ],
         }),
