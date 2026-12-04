@@ -44,10 +44,10 @@ composer setup
 ### Run it
 
 ```bash
-composer run dev
+php artisan dev
 ```
 
-This starts the web server, the Vite dev server and a queue worker. Open the URL shown in the terminal (by default http://localhost:8000).
+This starts the web server, the Vite dev server, a queue worker and a log viewer together. Open the URL shown in the terminal (by default http://localhost:8000).
 
 ### Try it with demo data
 
