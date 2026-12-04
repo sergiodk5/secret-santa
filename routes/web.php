@@ -1,10 +1,14 @@
 <?php
 
+use App\Http\Controllers\DrawController;
+use App\Http\Controllers\ExclusionController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\GroupInvitationController;
 use App\Http\Controllers\GroupMemberController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\MatchController;
+use App\Http\Controllers\MessageController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\WishlistItemController;
 use Illuminate\Support\Facades\Route;
@@ -22,6 +26,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::post('invitations/{invitation}/accept', [InvitationController::class, 'accept'])->name('invitations.accept');
     Route::post('invitations/{invitation}/decline', [InvitationController::class, 'decline'])->name('invitations.decline');
+
+    Route::post('assignments/{assignment}/messages', [MessageController::class, 'store'])
+        ->middleware('throttle:20,1')
+        ->name('assignments.messages.store');
 
     Route::get('groups', [GroupController::class, 'index'])->name('groups.index');
     Route::post('groups', [GroupController::class, 'store'])->name('groups.store');
@@ -42,6 +50,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::delete('groups/{group}/members/{membership}', [GroupMemberController::class, 'destroy'])->name('groups.members.destroy');
         Route::post('groups/{group}/leave', [GroupMemberController::class, 'leave'])->name('groups.leave');
+
+        Route::post('groups/{group}/exclusions', [ExclusionController::class, 'store'])->name('groups.exclusions.store');
+        Route::delete('groups/{group}/exclusions/{exclusion}', [ExclusionController::class, 'destroy'])->name('groups.exclusions.destroy');
+
+        Route::post('groups/{group}/draw', [DrawController::class, 'store'])->name('groups.draw');
+        Route::post('groups/{group}/reveal', [DrawController::class, 'reveal'])->name('groups.reveal');
+        Route::get('groups/{group}/match', [MatchController::class, 'show'])->name('groups.match.show');
 
         Route::get('groups/{group}/wishlist', [WishlistController::class, 'show'])->name('groups.wishlist.show');
         Route::put('groups/{group}/wishlist/ready', [WishlistController::class, 'ready'])->name('groups.wishlist.ready');

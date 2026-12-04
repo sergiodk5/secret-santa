@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form, Head, router, setLayoutProps } from '@inertiajs/vue3';
+import { Form, Head, router, setLayoutProps, usePoll } from '@inertiajs/vue3';
 import {
     ArrowDown,
     ArrowUp,
@@ -14,6 +14,7 @@ import GroupController from '@/actions/App/Http/Controllers/GroupController';
 import WishlistController from '@/actions/App/Http/Controllers/WishlistController';
 import WishlistItemController from '@/actions/App/Http/Controllers/WishlistItemController';
 import InputError from '@/components/InputError.vue';
+import MessageThread from '@/components/MessageThread.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -28,7 +29,7 @@ import { Spinner } from '@/components/ui/spinner';
 import WishlistItemFields from '@/components/wishlists/WishlistItemFields.vue';
 import { formatBudget } from '@/lib/format';
 import { index } from '@/routes/groups';
-import type { WishlistItem } from '@/types';
+import type { ThreadMessage, WishlistItem } from '@/types';
 
 const props = defineProps<{
     group: {
@@ -41,6 +42,7 @@ const props = defineProps<{
     ready: boolean;
     canEdit: boolean;
     maxItems: number;
+    santaThread: { assignment_id: number; messages: ThreadMessage[] } | null;
 }>();
 
 setLayoutProps({
@@ -53,6 +55,12 @@ setLayoutProps({
         },
     ],
 });
+
+usePoll(
+    30_000,
+    { only: ['santaThread'] },
+    { autoStart: props.santaThread !== null },
+);
 
 const readyError = ref<string>();
 const openEditor = ref<number | null>(null);
@@ -329,6 +337,28 @@ function domainOf(url: string): string {
                     {{ $t('Add to my list') }}
                 </Button>
             </Form>
+        </section>
+
+        <section
+            v-if="santaThread"
+            aria-labelledby="santa-title"
+            class="space-y-3 rounded-xl border p-5"
+        >
+            <div>
+                <h2 id="santa-title" class="text-lg font-semibold">
+                    {{ $t('Your Santa asks') }}
+                </h2>
+                <p class="text-sm text-muted-foreground">
+                    {{ $t("You won't know who is asking.") }}
+                </p>
+            </div>
+            <MessageThread
+                :assignment-id="santaThread.assignment_id"
+                :messages="santaThread.messages"
+                :placeholder="$t('Answer your Santa…')"
+                :input-label="$t('Your answer')"
+                :empty-text="$t('Your Santa has not asked anything yet.')"
+            />
         </section>
     </div>
 </template>

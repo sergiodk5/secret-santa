@@ -41,3 +41,21 @@ export type WishlistItem = {
     url: string | null;
     note: string | null;
 };
+
+export type GroupExclusion = {
+    id: number;
+    first_name: string;
+    second_name: string;
+};
+
+export type RevealedMatch = {
+    giver: string;
+    receiver: string;
+};
+
+export type ThreadMessage = {
+    id: number;
+    body: string;
+    from_me: boolean;
+    sent_at: string | null;
+};

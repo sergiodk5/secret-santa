@@ -41,4 +41,17 @@ class Message extends Model
     {
         return $this->belongsTo(Assignment::class);
     }
+
+    /**
+     * @return array{id: int, body: string, from_me: bool, sent_at: string|null}
+     */
+    public function toThreadEntry(MessageSender $viewer): array
+    {
+        return [
+            'id' => $this->id,
+            'body' => $this->body,
+            'from_me' => $this->sender === $viewer,
+            'sent_at' => $this->created_at?->toIso8601String(),
+        ];
+    }
 }

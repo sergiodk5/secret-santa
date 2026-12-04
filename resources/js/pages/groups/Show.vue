@@ -13,6 +13,8 @@ import GroupController from '@/actions/App/Http/Controllers/GroupController';
 import GroupMemberController from '@/actions/App/Http/Controllers/GroupMemberController';
 import WishlistController from '@/actions/App/Http/Controllers/WishlistController';
 import ConfirmAction from '@/components/groups/ConfirmAction.vue';
+import DrawPanel from '@/components/groups/DrawPanel.vue';
+import ExclusionsPanel from '@/components/groups/ExclusionsPanel.vue';
 import GroupFormFields from '@/components/groups/GroupFormFields.vue';
 import GroupStatusBadge from '@/components/groups/GroupStatusBadge.vue';
 import InviteMembers from '@/components/groups/InviteMembers.vue';
@@ -31,14 +33,31 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import { formatBudget, formatGiftDate } from '@/lib/format';
 import { index } from '@/routes/groups';
-import type { GroupInvitation, GroupMember, GroupSummary } from '@/types';
+import type {
+    GroupExclusion,
+    GroupInvitation,
+    GroupMember,
+    GroupSummary,
+    RevealedMatch,
+} from '@/types';
 
 const props = defineProps<{
     group: GroupSummary;
     members: GroupMember[];
     invitations: GroupInvitation[];
     myWishlist: { items_count: number; ready: boolean };
-    can: { update: boolean; delete: boolean; invite: boolean; leave: boolean };
+    exclusions: GroupExclusion[];
+    revealedMatches: RevealedMatch[];
+    minimumPeople: number;
+    can: {
+        update: boolean;
+        delete: boolean;
+        invite: boolean;
+        leave: boolean;
+        manageExclusions: boolean;
+        draw: boolean;
+        reveal: boolean;
+    };
     currencies: string[];
     locales: string[];
 }>();
@@ -203,6 +222,14 @@ setLayoutProps({
             </div>
         </header>
 
+        <DrawPanel
+            :group="group"
+            :members="members"
+            :revealed-matches="revealedMatches"
+            :minimum-people="minimumPeople"
+            :can="can"
+        />
+
         <Link
             :href="WishlistController.show(group.id)"
             class="flex items-center gap-4 rounded-xl border p-4 transition-colors hover:bg-accent"
@@ -301,6 +328,13 @@ setLayoutProps({
                 </li>
             </ul>
         </section>
+
+        <ExclusionsPanel
+            v-if="can.manageExclusions && members.length > 1"
+            :group-id="group.id"
+            :members="members"
+            :exclusions="exclusions"
+        />
 
         <InviteMembers
             v-if="can.invite"

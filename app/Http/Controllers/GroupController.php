@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Groups\CreateGroup;
+use App\Actions\Groups\DrawNames;
 use App\Http\Requests\StoreGroupRequest;
 use App\Http\Requests\UpdateGroupRequest;
+use App\Models\Exclusion;
 use App\Models\Group;
 use App\Models\Invitation;
 use App\Models\Membership;
@@ -105,6 +107,17 @@ class GroupController extends Controller
             'group' => $this->summary($group),
             'members' => $members,
             'invitations' => $invitations,
+            'exclusions' => $request->user()->can('manageExclusions', $group)
+                ? $group->exclusions()->with('firstMembership.user:id,name', 'secondMembership.user:id,name')->get()->map(fn (Exclusion $exclusion) => [
+                    'id' => $exclusion->id,
+                    'first_name' => $exclusion->firstMembership->user->name,
+                    'second_name' => $exclusion->secondMembership->user->name,
+                ])
+                : [],
+            'revealedMatches' => $request->user()->can('viewAllAssignments', $group)
+                ? $this->revealedMatches($group)
+                : [],
+            'minimumPeople' => DrawNames::MINIMUM_PEOPLE,
             'myWishlist' => [
                 'items_count' => $myMembership->wishlist_items_count,
                 'ready' => $myMembership->isWishlistReady(),
@@ -114,6 +127,9 @@ class GroupController extends Controller
                 'delete' => $request->user()->can('delete', $group),
                 'invite' => $canInvite,
                 'leave' => $request->user()->can('leave', $group),
+                'manageExclusions' => $request->user()->can('manageExclusions', $group),
+                'draw' => $request->user()->can('draw', $group),
+                'reveal' => $request->user()->can('reveal', $group),
             ],
             'currencies' => config('app.supported_currencies'),
             'locales' => config('app.supported_locales'),
@@ -138,6 +154,32 @@ class GroupController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Group deleted.')]);
 
         return to_route('groups.index');
+    }
+
+    /**
+     * @return list<array{giver: string, receiver: string}>
+     */
+    private function revealedMatches(Group $group): array
+    {
+        $assignments = $group->assignments()
+            ->with('giver.user:id,name', 'receiver.user:id,name')
+            ->get()
+            ->keyBy('giver_membership_id');
+
+        $ordered = [];
+        $remaining = $assignments->all();
+
+        while ($remaining !== []) {
+            $assignment = reset($remaining);
+
+            while ($assignment !== null && isset($remaining[$assignment->giver_membership_id])) {
+                unset($remaining[$assignment->giver_membership_id]);
+                $ordered[] = ['giver' => $assignment->giver->user->name, 'receiver' => $assignment->receiver->user->name];
+                $assignment = $assignments->get($assignment->receiver_membership_id);
+            }
+        }
+
+        return $ordered;
     }
 
     /**
