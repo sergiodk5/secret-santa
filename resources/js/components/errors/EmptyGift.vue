@@ -70,7 +70,7 @@ const escaped = ref(false);
 
         <button
             type="button"
-            class="absolute top-[118px] left-[148px] grid size-12 cursor-pointer place-items-center rounded-full hover:[animation-play-state:paused] focus-visible:ring-4 focus-visible:ring-ring/60 focus-visible:outline-none focus-visible:[animation-play-state:paused]"
+            class="absolute top-[118px] left-[148px] grid size-12 cursor-pointer place-items-center rounded-full hover:paused focus-visible:ring-4 focus-visible:ring-ring/60 focus-visible:outline-none focus-visible:paused"
             :class="
                 escaped
                     ? '[animation:moth-escape_1.4s_cubic-bezier(.4,0,.6,1)_forwards]'

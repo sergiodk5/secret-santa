@@ -239,7 +239,7 @@ const features = [
             class="relative overflow-hidden bg-pine px-4 pt-28 pb-10 text-white md:px-6"
         >
             <svg
-                class="absolute top-[-1px] left-0 h-20 w-full"
+                class="absolute -top-px left-0 h-20 w-full"
                 viewBox="0 0 1440 90"
                 preserveAspectRatio="none"
                 aria-hidden="true"

@@ -173,10 +173,10 @@ function domainOf(url: string): string {
 
         <section
             aria-labelledby="items-title"
-            class="relative -rotate-[0.4deg] rounded-t-md rounded-b-3xl lined-paper py-10 pr-6 pl-20 shadow-xl shadow-black/10 md:pr-9 md:pl-24"
+            class="relative rotate-[-0.4deg] rounded-t-md rounded-b-3xl lined-paper py-10 pr-6 pl-20 shadow-xl shadow-black/10 md:pr-9 md:pl-24"
         >
             <span
-                class="absolute inset-y-0 left-14 w-0.5 bg-[var(--margin-line)] md:left-[4.25rem]"
+                class="absolute inset-y-0 left-14 w-0.5 bg-(--margin-line) md:left-17"
                 aria-hidden="true"
             />
             <svg
