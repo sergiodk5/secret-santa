@@ -61,6 +61,26 @@ This creates a demo family with wishlists and a group that has already been draw
 
 The app sends emails for account verification, invitations, the draw and anonymous questions. Locally they are written to `storage/logs/laravel.log` instead of being sent.
 
+### Read emails locally (optional)
+
+If you have Docker, you can catch every email in a real inbox with [Mailpit](https://mailpit.axllent.org):
+
+```bash
+docker compose up -d
+```
+
+Then point the app at it in `.env`:
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_HOST=127.0.0.1
+MAIL_PORT=1025
+```
+
+Open http://localhost:8025 to read the emails. Stop it with `docker compose down`.
+
+### Send real emails
+
 To send real emails, set an SMTP provider in `.env`. For example, with [Resend](https://resend.com):
 
 ```dotenv
