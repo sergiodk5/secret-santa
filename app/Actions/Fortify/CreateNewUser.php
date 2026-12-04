@@ -4,6 +4,8 @@ namespace App\Actions\Fortify;
 
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
+use App\Http\Controllers\InvitationController;
+use App\Models\Invitation;
 use App\Models\User;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
@@ -30,8 +32,19 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $input['password'],
         ]);
 
-        $user->forceFill(['locale' => app()->getLocale()])->save();
+        $user->forceFill([
+            'locale' => app()->getLocale(),
+            'email_verified_at' => $this->openedInvitationFor($user) ? now() : null,
+        ])->save();
 
         return $user;
+    }
+
+    private function openedInvitationFor(User $user): bool
+    {
+        $invitationId = session(InvitationController::SESSION_KEY);
+
+        return $invitationId !== null
+            && Invitation::query()->whereKey($invitationId)->first()?->isFor($user) === true;
     }
 }

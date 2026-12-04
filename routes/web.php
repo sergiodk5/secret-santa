@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\GroupController;
+use App\Http\Controllers\GroupInvitationController;
+use App\Http\Controllers\GroupMemberController;
+use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LocaleController;
 use Illuminate\Support\Facades\Route;
 
@@ -8,16 +11,35 @@ Route::inertia('/', 'Welcome')->name('home');
 
 Route::put('locale', LocaleController::class)->name('locale.update');
 
+Route::get('invitations/{token}', [InvitationController::class, 'show'])
+    ->middleware('throttle:30,1')
+    ->name('invitations.show');
+
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::redirect('dashboard', '/groups')->name('dashboard');
+
+    Route::post('invitations/{invitation}/accept', [InvitationController::class, 'accept'])->name('invitations.accept');
+    Route::post('invitations/{invitation}/decline', [InvitationController::class, 'decline'])->name('invitations.decline');
 
     Route::get('groups', [GroupController::class, 'index'])->name('groups.index');
     Route::post('groups', [GroupController::class, 'store'])->name('groups.store');
 
-    Route::middleware('can:view,group')->group(function () {
+    Route::middleware('can:view,group')->scopeBindings()->group(function () {
         Route::get('groups/{group}', [GroupController::class, 'show'])->name('groups.show');
         Route::put('groups/{group}', [GroupController::class, 'update'])->name('groups.update');
         Route::delete('groups/{group}', [GroupController::class, 'destroy'])->name('groups.destroy');
+
+        Route::post('groups/{group}/invitations', [GroupInvitationController::class, 'store'])
+            ->middleware('throttle:10,1')
+            ->name('groups.invitations.store');
+        Route::post('groups/{group}/invitations/{invitation}/resend', [GroupInvitationController::class, 'resend'])
+            ->middleware('throttle:10,1')
+            ->name('groups.invitations.resend');
+        Route::delete('groups/{group}/invitations/{invitation}', [GroupInvitationController::class, 'destroy'])
+            ->name('groups.invitations.destroy');
+
+        Route::delete('groups/{group}/members/{membership}', [GroupMemberController::class, 'destroy'])->name('groups.members.destroy');
+        Route::post('groups/{group}/leave', [GroupMemberController::class, 'leave'])->name('groups.leave');
     });
 });
 

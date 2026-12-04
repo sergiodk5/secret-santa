@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { Form, Head, setLayoutProps } from '@inertiajs/vue3';
-import { Check, Pencil, Trash2 } from '@lucide/vue';
+import { Check, LogOut, Pencil, Trash2, UserMinus } from '@lucide/vue';
 import GroupController from '@/actions/App/Http/Controllers/GroupController';
+import GroupMemberController from '@/actions/App/Http/Controllers/GroupMemberController';
+import ConfirmAction from '@/components/groups/ConfirmAction.vue';
 import GroupFormFields from '@/components/groups/GroupFormFields.vue';
 import GroupStatusBadge from '@/components/groups/GroupStatusBadge.vue';
+import InviteMembers from '@/components/groups/InviteMembers.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,12 +22,13 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import { formatBudget, formatGiftDate } from '@/lib/format';
 import { index } from '@/routes/groups';
-import type { GroupMember, GroupSummary } from '@/types';
+import type { GroupInvitation, GroupMember, GroupSummary } from '@/types';
 
 const props = defineProps<{
     group: GroupSummary;
     members: GroupMember[];
-    can: { update: boolean; delete: boolean };
+    invitations: GroupInvitation[];
+    can: { update: boolean; delete: boolean; invite: boolean; leave: boolean };
     currencies: string[];
     locales: string[];
 }>();
@@ -74,6 +78,23 @@ setLayoutProps({
             </div>
 
             <div class="flex gap-2">
+                <ConfirmAction
+                    v-if="can.leave"
+                    :action="GroupMemberController.leave.form(group.id)"
+                    :title="$t('Leave “:name”?', { name: group.name })"
+                    :description="
+                        $t(
+                            'Your wishlist in this group will be deleted. You can only come back with a new invitation.',
+                        )
+                    "
+                    :confirm-label="$t('Leave group')"
+                >
+                    <Button variant="secondary">
+                        <LogOut />
+                        {{ $t('Leave group') }}
+                    </Button>
+                </ConfirmAction>
+
                 <Dialog v-if="can.update">
                     <DialogTrigger as-child>
                         <Button variant="secondary">
@@ -223,8 +244,38 @@ setLayoutProps({
                     <Badge v-if="member.is_owner" variant="outline">
                         {{ $t('Organizer') }}
                     </Badge>
+                    <ConfirmAction
+                        v-else-if="member.can_remove"
+                        :action="
+                            GroupMemberController.destroy.form([
+                                group.id,
+                                member.id,
+                            ])
+                        "
+                        :title="$t('Remove :name?', { name: member.name })"
+                        :description="
+                            $t('Their wishlist in this group will be deleted.')
+                        "
+                        :confirm-label="$t('Remove')"
+                    >
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            :aria-label="
+                                $t('Remove :name', { name: member.name })
+                            "
+                        >
+                            <UserMinus />
+                        </Button>
+                    </ConfirmAction>
                 </li>
             </ul>
         </section>
+
+        <InviteMembers
+            v-if="can.invite"
+            :group-id="group.id"
+            :invitations="invitations"
+        />
     </div>
 </template>

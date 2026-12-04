@@ -6,11 +6,13 @@ use App\Actions\Groups\CreateGroup;
 use App\Http\Requests\StoreGroupRequest;
 use App\Http\Requests\UpdateGroupRequest;
 use App\Models\Group;
+use App\Models\Invitation;
 use App\Models\Membership;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -32,7 +34,23 @@ class GroupController extends Controller
 
         [$ownedGroups, $joinedGroups] = $groups->partition(fn (Group $group) => $group->isOwnedBy($user));
 
+        $invitations = Invitation::query()
+            ->usable()
+            ->where('email', Str::lower($user->email))
+            ->with('group.owner:id,name', 'inviter:id,name')
+            ->latest()
+            ->get()
+            ->map(fn (Invitation $invitation) => [
+                'id' => $invitation->id,
+                'inviter_name' => $invitation->inviter->name,
+                'group' => $this->summary($invitation->group->loadCount([
+                    'memberships',
+                    'memberships as ready_memberships_count' => fn (Builder $query) => $query->whereNotNull('wishlist_ready_at'),
+                ])),
+            ]);
+
         return Inertia::render('groups/Index', [
+            'invitations' => $invitations,
             'ownedGroups' => $ownedGroups->map($this->summary(...))->values(),
             'joinedGroups' => $joinedGroups->map($this->summary(...))->values(),
             'currencies' => config('app.supported_currencies'),
@@ -66,15 +84,30 @@ class GroupController extends Controller
                 'is_owner' => $membership->user_id === $group->owner_id,
                 'is_you' => $membership->user_id === $request->user()->id,
                 'wishlist_ready' => $membership->isWishlistReady(),
+                'can_remove' => $request->user()->can('removeMember', [$group, $membership]),
             ])
             ->values();
+
+        $canInvite = $request->user()->can('invite', $group);
+
+        $invitations = $canInvite
+            ? $group->invitations()->pending()->latest('updated_at')->get()->map(fn (Invitation $invitation) => [
+                'id' => $invitation->id,
+                'email' => $invitation->email,
+                'sent_at' => $invitation->updated_at?->toIso8601String(),
+                'expired' => $invitation->isExpired(),
+            ])
+            : [];
 
         return Inertia::render('groups/Show', [
             'group' => $this->summary($group),
             'members' => $members,
+            'invitations' => $invitations,
             'can' => [
                 'update' => $request->user()->can('update', $group),
                 'delete' => $request->user()->can('delete', $group),
+                'invite' => $canInvite,
+                'leave' => $request->user()->can('leave', $group),
             ],
             'currencies' => config('app.supported_currencies'),
             'locales' => config('app.supported_locales'),

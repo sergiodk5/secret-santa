@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Form, Head, Link } from '@inertiajs/vue3';
-import { Plus } from '@lucide/vue';
+import { Mail, Plus } from '@lucide/vue';
 import GroupController from '@/actions/App/Http/Controllers/GroupController';
+import InvitationController from '@/actions/App/Http/Controllers/InvitationController';
 import GroupFormFields from '@/components/groups/GroupFormFields.vue';
 import GroupStatusBadge from '@/components/groups/GroupStatusBadge.vue';
 import Heading from '@/components/Heading.vue';
@@ -19,7 +20,7 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import { formatBudget, formatGiftDate } from '@/lib/format';
 import { index } from '@/routes/groups';
-import type { GroupSummary } from '@/types';
+import type { GroupSummary, ReceivedInvitation } from '@/types';
 
 defineOptions({
     layout: {
@@ -28,6 +29,7 @@ defineOptions({
 });
 
 defineProps<{
+    invitations: ReceivedInvitation[];
     ownedGroups: GroupSummary[];
     joinedGroups: GroupSummary[];
     currencies: string[];
@@ -92,6 +94,79 @@ defineProps<{
                 </DialogContent>
             </Dialog>
         </div>
+
+        <section
+            v-if="invitations.length > 0"
+            :aria-label="$t('Invitations')"
+            class="space-y-3"
+        >
+            <div
+                v-for="invitation in invitations"
+                :key="invitation.id"
+                role="status"
+                class="flex flex-wrap items-center gap-4 rounded-xl border-2 border-dashed p-4"
+            >
+                <Mail class="size-6 shrink-0 text-primary" />
+                <div class="min-w-56 flex-1">
+                    <p class="font-semibold">
+                        {{
+                            $t(':inviter invited you to “:group”', {
+                                inviter: invitation.inviter_name,
+                                group: invitation.group.name,
+                            })
+                        }}
+                    </p>
+                    <p class="text-sm text-muted-foreground">
+                        {{
+                            formatBudget(
+                                invitation.group.budget_amount,
+                                invitation.group.budget_currency,
+                            )
+                        }}
+                        <template v-if="invitation.group.gift_date">
+                            ·
+                            {{
+                                $t('gifts on :date', {
+                                    date: formatGiftDate(
+                                        invitation.group.gift_date,
+                                    ),
+                                })
+                            }}
+                        </template>
+                        ·
+                        {{
+                            $t(':count people so far', {
+                                count: String(invitation.group.members_count),
+                            })
+                        }}
+                    </p>
+                </div>
+                <div class="flex gap-2">
+                    <Form
+                        v-bind="
+                            InvitationController.decline.form(invitation.id)
+                        "
+                        v-slot="{ processing }"
+                    >
+                        <Button
+                            type="submit"
+                            variant="secondary"
+                            :disabled="processing"
+                        >
+                            {{ $t('Decline') }}
+                        </Button>
+                    </Form>
+                    <Form
+                        v-bind="InvitationController.accept.form(invitation.id)"
+                        v-slot="{ processing }"
+                    >
+                        <Button type="submit" :disabled="processing">
+                            {{ $t('Join group') }}
+                        </Button>
+                    </Form>
+                </div>
+            </div>
+        </section>
 
         <section aria-labelledby="owned-title" class="space-y-4">
             <h2 id="owned-title" class="text-lg font-semibold">

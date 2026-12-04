@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\GroupStatus;
 use Database\Factories\InvitationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
@@ -64,6 +66,37 @@ class Invitation extends Model
     protected function pending(Builder $query): void
     {
         $query->whereNull('accepted_at');
+    }
+
+    public static function hashToken(string $token): string
+    {
+        return hash('sha256', $token);
+    }
+
+    public static function findByToken(string $token): ?self
+    {
+        return self::query()->where('token_hash', self::hashToken($token))->first();
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function usable(Builder $query): void
+    {
+        $query->whereNull('accepted_at')
+            ->where('expires_at', '>', now())
+            ->whereHas('group', fn (Builder $group) => $group->where('status', GroupStatus::Open));
+    }
+
+    public function isUsable(): bool
+    {
+        return ! $this->isAccepted() && ! $this->isExpired() && $this->group->isOpen();
+    }
+
+    public function isFor(User $user): bool
+    {
+        return Str::lower($user->email) === $this->email;
     }
 
     public function isAccepted(): bool

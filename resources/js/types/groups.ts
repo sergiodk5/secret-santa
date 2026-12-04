@@ -19,4 +19,18 @@ export type GroupMember = {
     is_owner: boolean;
     is_you: boolean;
     wishlist_ready: boolean;
+    can_remove: boolean;
+};
+
+export type GroupInvitation = {
+    id: number;
+    email: string;
+    sent_at: string | null;
+    expired: boolean;
+};
+
+export type ReceivedInvitation = {
+    id: number;
+    inviter_name: string;
+    group: GroupSummary;
 };
