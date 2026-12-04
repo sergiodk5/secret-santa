@@ -14,17 +14,18 @@ class SetLocale
      */
     public function handle(Request $request, Closure $next): Response
     {
-        App::setLocale($this->resolveLocale($request));
+        App::setLocale(self::resolve($request));
 
         return $next($request);
     }
 
-    private function resolveLocale(Request $request): string
+    public static function resolve(Request $request): string
     {
         /** @var list<string> $supportedLocales */
         $supportedLocales = config('app.supported_locales');
 
-        $chosenLocale = $request->user()->locale ?? $request->session()->get('locale');
+        $chosenLocale = $request->user()->locale
+            ?? ($request->hasSession() ? $request->session()->get('locale') : null);
 
         if (in_array($chosenLocale, $supportedLocales, true)) {
             return $chosenLocale;

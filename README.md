@@ -8,7 +8,7 @@ A small web app for organising a Secret Santa gift exchange with family, friends
 2. **Invite people by email.** Everyone gets an invitation link. People without an account sign up first and join straight away.
 3. **Write a wishlist.** Each member lists what they would like, with an optional link and note, and marks the list as ready.
 4. **Draw names.** The organiser starts the draw. Everyone gets exactly one person to buy for, never themselves. Couples or anyone else can be kept apart with exclusions.
-5. **Keep the secret.** Each person only sees who *they* are buying for, along with that person's wishlist. Santas can send anonymous questions to their giftee ("What size are you?"), and the giftee can answer without knowing who asked.
+5. **Keep the secret.** Each person only sees who _they_ are buying for, along with that person's wishlist. Santas can send anonymous questions to their giftee ("What size are you?"), and the giftee can answer without knowing who asked.
 6. **Reveal.** When the gifts are opened, the organiser can reveal who gave to whom.
 
 The site has a festive look that switches to a winter-night theme in the evening (17:00–07:00), or stays on day or night if you prefer.

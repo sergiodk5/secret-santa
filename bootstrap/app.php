@@ -8,6 +8,10 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\View;
+use Inertia\ExceptionResponse;
+use Inertia\Inertia;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -27,6 +31,21 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        Inertia::handleExceptionsUsing(function (ExceptionResponse $response) {
+            $status = $response->statusCode();
+            $showsFriendlyPage = in_array($status, [403, 404, 503], true)
+                || ($status === 500 && ! config('app.debug'));
+
+            if (! $showsFriendlyPage) {
+                return null;
+            }
+
+            App::setLocale(SetLocale::resolve(request()));
+            View::share('appearance', HandleAppearance::resolve(request()));
+
+            return $response->render('errors/Show', ['status' => $status])->withSharedData();
+        });
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
