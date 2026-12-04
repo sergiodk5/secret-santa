@@ -88,6 +88,8 @@ class GroupController extends Controller
             ])
             ->values();
 
+        $myMembership = $group->membershipFor($request->user())->loadCount('wishlistItems');
+
         $canInvite = $request->user()->can('invite', $group);
 
         $invitations = $canInvite
@@ -103,6 +105,10 @@ class GroupController extends Controller
             'group' => $this->summary($group),
             'members' => $members,
             'invitations' => $invitations,
+            'myWishlist' => [
+                'items_count' => $myMembership->wishlist_items_count,
+                'ready' => $myMembership->isWishlistReady(),
+            ],
             'can' => [
                 'update' => $request->user()->can('update', $group),
                 'delete' => $request->user()->can('delete', $group),

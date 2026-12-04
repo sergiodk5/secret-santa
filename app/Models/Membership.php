@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $wishlist_ready_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read int|null $wishlist_items_count
  */
 #[Fillable(['user_id'])]
 class Membership extends Model

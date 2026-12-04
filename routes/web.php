@@ -5,6 +5,8 @@ use App\Http\Controllers\GroupInvitationController;
 use App\Http\Controllers\GroupMemberController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\WishlistController;
+use App\Http\Controllers\WishlistItemController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
@@ -40,6 +42,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::delete('groups/{group}/members/{membership}', [GroupMemberController::class, 'destroy'])->name('groups.members.destroy');
         Route::post('groups/{group}/leave', [GroupMemberController::class, 'leave'])->name('groups.leave');
+
+        Route::get('groups/{group}/wishlist', [WishlistController::class, 'show'])->name('groups.wishlist.show');
+        Route::put('groups/{group}/wishlist/ready', [WishlistController::class, 'ready'])->name('groups.wishlist.ready');
+        Route::post('groups/{group}/wishlist/items', [WishlistItemController::class, 'store'])->name('groups.wishlist.items.store');
+        Route::put('groups/{group}/wishlist/items/{item}', [WishlistItemController::class, 'update'])->whereNumber('item')->name('groups.wishlist.items.update');
+        Route::delete('groups/{group}/wishlist/items/{item}', [WishlistItemController::class, 'destroy'])->whereNumber('item')->name('groups.wishlist.items.destroy');
+        Route::post('groups/{group}/wishlist/items/{item}/move', [WishlistItemController::class, 'move'])->whereNumber('item')->name('groups.wishlist.items.move');
     });
 });
 

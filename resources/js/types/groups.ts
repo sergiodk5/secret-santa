@@ -34,3 +34,10 @@ export type ReceivedInvitation = {
     inviter_name: string;
     group: GroupSummary;
 };
+
+export type WishlistItem = {
+    id: number;
+    title: string;
+    url: string | null;
+    note: string | null;
+};

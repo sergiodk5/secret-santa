@@ -1,8 +1,17 @@
 <script setup lang="ts">
-import { Form, Head, setLayoutProps } from '@inertiajs/vue3';
-import { Check, LogOut, Pencil, Trash2, UserMinus } from '@lucide/vue';
+import { Form, Head, Link, setLayoutProps } from '@inertiajs/vue3';
+import {
+    Check,
+    ChevronRight,
+    LogOut,
+    Pencil,
+    ScrollText,
+    Trash2,
+    UserMinus,
+} from '@lucide/vue';
 import GroupController from '@/actions/App/Http/Controllers/GroupController';
 import GroupMemberController from '@/actions/App/Http/Controllers/GroupMemberController';
+import WishlistController from '@/actions/App/Http/Controllers/WishlistController';
 import ConfirmAction from '@/components/groups/ConfirmAction.vue';
 import GroupFormFields from '@/components/groups/GroupFormFields.vue';
 import GroupStatusBadge from '@/components/groups/GroupStatusBadge.vue';
@@ -28,6 +37,7 @@ const props = defineProps<{
     group: GroupSummary;
     members: GroupMember[];
     invitations: GroupInvitation[];
+    myWishlist: { items_count: number; ready: boolean };
     can: { update: boolean; delete: boolean; invite: boolean; leave: boolean };
     currencies: string[];
     locales: string[];
@@ -192,6 +202,26 @@ setLayoutProps({
                 </Dialog>
             </div>
         </header>
+
+        <Link
+            :href="WishlistController.show(group.id)"
+            class="flex items-center gap-4 rounded-xl border p-4 transition-colors hover:bg-accent"
+        >
+            <ScrollText class="size-6 shrink-0 text-primary" />
+            <span class="flex-1">
+                <span class="block font-semibold">{{ $t('My wishlist') }}</span>
+                <span class="text-sm text-muted-foreground">
+                    {{
+                        $t('Wishes: :count', {
+                            count: String(myWishlist.items_count),
+                        })
+                    }}
+                    ·
+                    {{ myWishlist.ready ? $t('ready') : $t('not ready yet') }}
+                </span>
+            </span>
+            <ChevronRight class="size-5" />
+        </Link>
 
         <section aria-labelledby="members-title" class="space-y-4">
             <div class="flex items-baseline justify-between gap-3">
