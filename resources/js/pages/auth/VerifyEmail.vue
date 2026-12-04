@@ -26,19 +26,19 @@ defineProps<{
         v-if="status === 'verification-link-sent'"
         class="mb-4 text-center text-sm font-medium text-green-600"
     >
-        A new verification link has been sent to your email address.
+        {{ $t('A new verification link has been sent to your email address.') }}
     </div>
 
     <div class="space-y-6 text-center">
         <Form v-bind="send.form()" v-slot="{ processing }">
             <Button :disabled="processing" variant="secondary">
                 <Spinner v-if="processing" />
-                Resend verification email
+                {{ $t('Resend verification email') }}
             </Button>
         </Form>
 
         <TextLink :href="logout()" as="button" class="mx-auto block text-sm">
-            Log out
+            {{ $t('Log out') }}
         </TextLink>
     </div>
 </template>

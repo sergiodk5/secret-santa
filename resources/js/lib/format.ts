@@ -1,5 +1,7 @@
+import { getActiveLanguage } from 'laravel-vue-i18n';
+
 export function formatBudget(amountInCents: number, currency: string): string {
-    return new Intl.NumberFormat(undefined, {
+    return new Intl.NumberFormat(getActiveLanguage(), {
         style: 'currency',
         currency,
         minimumFractionDigits: amountInCents % 100 === 0 ? 0 : 2,
@@ -7,7 +9,7 @@ export function formatBudget(amountInCents: number, currency: string): string {
 }
 
 export function formatGiftDate(date: string): string {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(getActiveLanguage(), {
         day: 'numeric',
         month: 'long',
     }).format(new Date(`${date}T00:00:00`));

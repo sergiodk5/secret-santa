@@ -1,4 +1,9 @@
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
+import {
+    getActiveLanguage,
+    i18nVue,
+    loadLanguageAsync,
+} from 'laravel-vue-i18n';
 import { initializeTheme } from '@/composables/useAppearance';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
@@ -22,6 +27,17 @@ void createInertiaApp({
         }
     },
     withApp: (app) => {
+        app.use(i18nVue, {
+            lang: document.documentElement.lang || 'en',
+            resolve: async (lang: string) => {
+                const languages = import.meta.glob<{
+                    default: Record<string, string>;
+                }>('../../lang/*.json');
+
+                return await languages[`../../lang/${lang}.json`]();
+            },
+        });
+
         app.directive('focus', {
             mounted: (el: HTMLElement, shouldFocus) => {
                 if (shouldFocus.value !== false) {
@@ -37,6 +53,14 @@ void createInertiaApp({
 
 // This will set light / dark mode on page load...
 initializeTheme();
+
+router.on('success', (event) => {
+    const locale = event.detail.page.props.locale as string | undefined;
+
+    if (locale && locale !== getActiveLanguage()) {
+        void loadLanguageAsync(locale);
+    }
+});
 
 // This will listen for flash toast data from the server...
 initializeFlashToast();

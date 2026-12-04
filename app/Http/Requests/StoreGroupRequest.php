@@ -21,4 +21,14 @@ class StoreGroupRequest extends FormRequest
 
         return $rules;
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'gift_date.after_or_equal' => __('The gift day cannot be in the past.'),
+        ];
+    }
 }

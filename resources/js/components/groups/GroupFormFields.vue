@@ -36,21 +36,21 @@ const defaults = {
 <template>
     <div class="grid gap-5">
         <div class="grid gap-2">
-            <Label for="group-name">Group name</Label>
+            <Label for="group-name">{{ $t('Group name') }}</Label>
             <Input
                 id="group-name"
                 name="name"
                 :default-value="defaults.name"
                 required
                 maxlength="100"
-                placeholder="Family Christmas"
+                :placeholder="$t('Family Christmas')"
             />
             <InputError :message="errors.name" />
         </div>
 
         <div class="grid gap-4 sm:grid-cols-2">
             <div class="grid gap-2">
-                <Label for="group-budget">Budget per gift</Label>
+                <Label for="group-budget">{{ $t('Budget per gift') }}</Label>
                 <div class="flex gap-2">
                     <Input
                         id="group-budget"
@@ -67,7 +67,10 @@ const defaults = {
                         name="budget_currency"
                         :default-value="defaults.currency"
                     >
-                        <SelectTrigger class="w-24" aria-label="Currency">
+                        <SelectTrigger
+                            class="w-24"
+                            :aria-label="$t('Currency')"
+                        >
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -88,10 +91,10 @@ const defaults = {
 
             <div class="grid gap-2">
                 <Label for="group-gift-date">
-                    Gift day
-                    <span class="font-normal text-muted-foreground"
-                        >(optional)</span
-                    >
+                    {{ $t('Gift day') }}
+                    <span class="font-normal text-muted-foreground">{{
+                        $t('(optional)')
+                    }}</span>
                 </Label>
                 <Input
                     id="group-gift-date"
@@ -104,7 +107,9 @@ const defaults = {
         </div>
 
         <div class="grid gap-2">
-            <Label for="group-locale">Language for invitations</Label>
+            <Label for="group-locale">{{
+                $t('Language for invitations')
+            }}</Label>
             <Select name="locale" :default-value="defaults.locale">
                 <SelectTrigger id="group-locale" class="w-full">
                     <SelectValue />

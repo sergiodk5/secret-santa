@@ -20,5 +20,5 @@ const variants: Record<GroupStatus, 'default' | 'secondary' | 'outline'> = {
 </script>
 
 <template>
-    <Badge :variant="variants[status]">{{ labels[status] }}</Badge>
+    <Badge :variant="variants[status]">{{ $t(labels[status]) }}</Badge>
 </template>

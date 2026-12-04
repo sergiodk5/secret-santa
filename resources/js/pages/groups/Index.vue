@@ -36,20 +36,22 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="My groups" />
+    <Head :title="$t('My groups')" />
 
     <div class="mx-auto flex w-full max-w-5xl flex-col gap-10 p-4 md:p-8">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <Heading
-                title="My groups"
-                description="Groups you organize and groups you were invited to."
+                :title="$t('My groups')"
+                :description="
+                    $t('Groups you organize and groups you were invited to.')
+                "
             />
 
             <Dialog>
                 <DialogTrigger as-child>
                     <Button data-test="new-group-button">
                         <Plus />
-                        New group
+                        {{ $t('New group') }}
                     </Button>
                 </DialogTrigger>
                 <DialogContent>
@@ -59,10 +61,13 @@ defineProps<{
                         v-slot="{ errors, processing }"
                     >
                         <DialogHeader>
-                            <DialogTitle>New group</DialogTitle>
+                            <DialogTitle>{{ $t('New group') }}</DialogTitle>
                             <DialogDescription>
-                                You will take part in the draw too. You can
-                                invite people right after creating the group.
+                                {{
+                                    $t(
+                                        'You will take part in the draw too. You can invite people right after creating the group.',
+                                    )
+                                }}
                             </DialogDescription>
                         </DialogHeader>
 
@@ -75,12 +80,12 @@ defineProps<{
                         <DialogFooter class="gap-2">
                             <DialogClose as-child>
                                 <Button type="button" variant="secondary">
-                                    Cancel
+                                    {{ $t('Cancel') }}
                                 </Button>
                             </DialogClose>
                             <Button type="submit" :disabled="processing">
                                 <Spinner v-if="processing" />
-                                Create group
+                                {{ $t('Create group') }}
                             </Button>
                         </DialogFooter>
                     </Form>
@@ -90,13 +95,13 @@ defineProps<{
 
         <section aria-labelledby="owned-title" class="space-y-4">
             <h2 id="owned-title" class="text-lg font-semibold">
-                Groups I organize
+                {{ $t('Groups I organize') }}
             </h2>
             <p
                 v-if="ownedGroups.length === 0"
                 class="text-sm text-muted-foreground"
             >
-                You haven't created a group yet.
+                {{ $t("You haven't created a group yet.") }}
             </p>
             <ul v-else class="grid gap-4 md:grid-cols-2">
                 <li v-for="group in ownedGroups" :key="group.id">
@@ -118,12 +123,21 @@ defineProps<{
                                 )
                             }}
                             <template v-if="group.gift_date">
-                                · gifts on {{ formatGiftDate(group.gift_date) }}
+                                ·
+                                {{
+                                    $t('gifts on :date', {
+                                        date: formatGiftDate(group.gift_date),
+                                    })
+                                }}
                             </template>
                         </p>
                         <p class="mt-3 text-sm">
-                            {{ group.ready_count }} of
-                            {{ group.members_count }} wishlists ready
+                            {{
+                                $t(':ready of :total wishlists ready', {
+                                    ready: String(group.ready_count),
+                                    total: String(group.members_count),
+                                })
+                            }}
                         </p>
                     </Link>
                 </li>
@@ -132,13 +146,13 @@ defineProps<{
 
         <section aria-labelledby="joined-title" class="space-y-4">
             <h2 id="joined-title" class="text-lg font-semibold">
-                Groups I'm in
+                {{ $t("Groups I'm in") }}
             </h2>
             <p
                 v-if="joinedGroups.length === 0"
                 class="text-sm text-muted-foreground"
             >
-                When someone invites you, their group shows up here.
+                {{ $t('When someone invites you, their group shows up here.') }}
             </p>
             <ul v-else class="grid gap-4 md:grid-cols-2">
                 <li v-for="group in joinedGroups" :key="group.id">
@@ -153,7 +167,12 @@ defineProps<{
                             <GroupStatusBadge :status="group.status" />
                         </div>
                         <p class="mt-1 text-sm text-muted-foreground">
-                            Organized by {{ group.owner_name }} ·
+                            {{
+                                $t('Organized by :name', {
+                                    name: group.owner_name,
+                                })
+                            }}
+                            ·
                             {{
                                 formatBudget(
                                     group.budget_amount,

@@ -41,7 +41,7 @@ setLayoutProps({
 </script>
 
 <template>
-    <Head :title="props.group.name" />
+    <Head :title="group.name" />
 
     <div class="mx-auto flex w-full max-w-5xl flex-col gap-8 p-4 md:p-8">
         <header class="flex flex-wrap items-start justify-between gap-4">
@@ -54,13 +54,22 @@ setLayoutProps({
                 </div>
                 <p class="text-sm text-muted-foreground">
                     {{
-                        formatBudget(group.budget_amount, group.budget_currency)
+                        $t(':amount budget', {
+                            amount: formatBudget(
+                                group.budget_amount,
+                                group.budget_currency,
+                            ),
+                        })
                     }}
-                    budget
                     <template v-if="group.gift_date">
-                        · gifts on {{ formatGiftDate(group.gift_date) }}
+                        ·
+                        {{
+                            $t('gifts on :date', {
+                                date: formatGiftDate(group.gift_date),
+                            })
+                        }}
                     </template>
-                    · organized by {{ group.owner_name }}
+                    · {{ $t('organized by :name', { name: group.owner_name }) }}
                 </p>
             </div>
 
@@ -69,7 +78,7 @@ setLayoutProps({
                     <DialogTrigger as-child>
                         <Button variant="secondary">
                             <Pencil />
-                            Edit
+                            {{ $t('Edit') }}
                         </Button>
                     </DialogTrigger>
                     <DialogContent>
@@ -79,9 +88,15 @@ setLayoutProps({
                             v-slot="{ errors, processing }"
                         >
                             <DialogHeader>
-                                <DialogTitle>Edit group</DialogTitle>
+                                <DialogTitle>{{
+                                    $t('Edit group')
+                                }}</DialogTitle>
                                 <DialogDescription>
-                                    Changes are visible to every member.
+                                    {{
+                                        $t(
+                                            'Changes are visible to every member.',
+                                        )
+                                    }}
                                 </DialogDescription>
                             </DialogHeader>
 
@@ -95,12 +110,12 @@ setLayoutProps({
                             <DialogFooter class="gap-2">
                                 <DialogClose as-child>
                                     <Button type="button" variant="secondary">
-                                        Cancel
+                                        {{ $t('Cancel') }}
                                     </Button>
                                 </DialogClose>
                                 <Button type="submit" :disabled="processing">
                                     <Spinner v-if="processing" />
-                                    Save
+                                    {{ $t('Save') }}
                                 </Button>
                             </DialogFooter>
                         </Form>
@@ -111,7 +126,7 @@ setLayoutProps({
                     <DialogTrigger as-child>
                         <Button variant="destructive">
                             <Trash2 />
-                            Delete
+                            {{ $t('Delete') }}
                         </Button>
                     </DialogTrigger>
                     <DialogContent>
@@ -121,19 +136,25 @@ setLayoutProps({
                             v-slot="{ processing }"
                         >
                             <DialogHeader>
-                                <DialogTitle
-                                    >Delete “{{ group.name }}”?</DialogTitle
-                                >
+                                <DialogTitle>
+                                    {{
+                                        $t('Delete “:name”?', {
+                                            name: group.name,
+                                        })
+                                    }}
+                                </DialogTitle>
                                 <DialogDescription>
-                                    Every wishlist, match and message in this
-                                    group will be deleted. This cannot be
-                                    undone.
+                                    {{
+                                        $t(
+                                            'Every wishlist, match and message in this group will be deleted. This cannot be undone.',
+                                        )
+                                    }}
                                 </DialogDescription>
                             </DialogHeader>
                             <DialogFooter class="gap-2">
                                 <DialogClose as-child>
                                     <Button type="button" variant="secondary">
-                                        Cancel
+                                        {{ $t('Cancel') }}
                                     </Button>
                                 </DialogClose>
                                 <Button
@@ -142,7 +163,7 @@ setLayoutProps({
                                     :disabled="processing"
                                 >
                                     <Spinner v-if="processing" />
-                                    Delete group
+                                    {{ $t('Delete group') }}
                                 </Button>
                             </DialogFooter>
                         </Form>
@@ -154,11 +175,15 @@ setLayoutProps({
         <section aria-labelledby="members-title" class="space-y-4">
             <div class="flex items-baseline justify-between gap-3">
                 <h2 id="members-title" class="text-lg font-semibold">
-                    Members
+                    {{ $t('Members') }}
                 </h2>
                 <span class="text-sm text-muted-foreground">
-                    {{ group.members_count }} people ·
-                    {{ group.ready_count }} wishlists ready
+                    {{
+                        $t(':total people · :ready wishlists ready', {
+                            total: String(group.members_count),
+                            ready: String(group.ready_count),
+                        })
+                    }}
                 </span>
             </div>
             <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -173,7 +198,7 @@ setLayoutProps({
                             <span
                                 v-if="member.is_you"
                                 class="text-muted-foreground"
-                                >(you)</span
+                                >{{ $t('(you)') }}</span
                             >
                         </p>
                         <p
@@ -190,14 +215,14 @@ setLayoutProps({
                             />
                             {{
                                 member.wishlist_ready
-                                    ? 'Wishlist ready'
-                                    : 'Still writing…'
+                                    ? $t('Wishlist ready')
+                                    : $t('Still writing…')
                             }}
                         </p>
                     </div>
-                    <Badge v-if="member.is_owner" variant="outline"
-                        >Organizer</Badge
-                    >
+                    <Badge v-if="member.is_owner" variant="outline">
+                        {{ $t('Organizer') }}
+                    </Badge>
                 </li>
             </ul>
         </section>
