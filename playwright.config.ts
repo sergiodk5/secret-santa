@@ -8,7 +8,7 @@ export default defineConfig({
     workers: 1,
     forbidOnly: !!process.env.CI,
     retries: process.env.CI ? 1 : 0,
-    reporter: process.env.CI ? 'list' : [['list'], ['html', { open: 'never' }]],
+    reporter: [['list'], ['html', { open: 'never' }]],
     use: {
         baseURL,
         locale: 'en-US',
