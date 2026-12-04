@@ -5,12 +5,15 @@ namespace App\Policies;
 use App\Models\Group;
 use App\Models\Membership;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
 class GroupPolicy
 {
-    public function view(User $user, Group $group): bool
+    public function view(User $user, Group $group): Response
     {
-        return $group->hasMember($user);
+        return $group->hasMember($user)
+            ? Response::allow()
+            : Response::denyAsNotFound();
     }
 
     public function update(User $user, Group $group): bool

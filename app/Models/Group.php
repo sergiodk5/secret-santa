@@ -24,6 +24,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $drawn_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read int|null $memberships_count
+ * @property-read int|null $ready_memberships_count
  */
 #[Fillable(['name', 'budget_amount', 'budget_currency', 'gift_date', 'locale'])]
 class Group extends Model
